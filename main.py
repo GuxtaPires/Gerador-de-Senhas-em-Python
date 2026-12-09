@@ -2,89 +2,119 @@
 import secrets
 import string
 
-print("================================")
-print("       GERADOR DE SENHAS")
-print("================================")
 
-# Solicitando o tamanho da senha
-try:
-    tamanho = int(input("\nQuantos caracteres sua senha deve ter? "))
+# ==========================================
+# FUNÇÃO: Perguntar sim ou não
+# ==========================================
 
-    # Validando o tamanho
-    if tamanho < 1 or tamanho > 128:
-        print("\nErro: escolha um tamanho entre 1 e 128.")
+def perguntar_sim_nao(pergunta):
+    while True:
+        resposta = input(pergunta).lower().strip()
 
-    else:
-        # Perguntando quais caracteres utilizar
-        usar_minusculas = input(
-            "Incluir letras minúsculas? (s/n): "
-        ).lower()
+        if resposta == "s":
+            return True
 
-        usar_maiusculas = input(
-            "Incluir letras maiúsculas? (s/n): "
-        ).lower()
-
-        usar_numeros = input(
-            "Incluir números? (s/n): "
-        ).lower()
-
-        usar_simbolos = input(
-            "Incluir símbolos? (s/n): "
-        ).lower()
-
-        # Criando o conjunto de caracteres
-        caracteres = ""
-
-        # Criando a lista de categorias
-        categorias = []
-
-        if usar_minusculas == "s":
-            caracteres += string.ascii_lowercase
-            categorias.append(string.ascii_lowercase)
-
-        if usar_maiusculas == "s":
-            caracteres += string.ascii_uppercase
-            categorias.append(string.ascii_uppercase)
-
-        if usar_numeros == "s":
-            caracteres += string.digits
-            categorias.append(string.digits)
-
-        if usar_simbolos == "s":
-            caracteres += string.punctuation
-            categorias.append(string.punctuation)
-
-        # Verificando se alguma categoria foi selecionada
-        if caracteres == "":
-            print("\nErro: selecione pelo menos uma categoria!")
-
-        # Verificando se o tamanho comporta as categorias
-        elif tamanho < len(categorias):
-            print(
-                "\nErro: tamanho insuficiente para "
-                "as categorias escolhidas!"
-            )
+        elif resposta == "n":
+            return False
 
         else:
-            # Criando a lista da senha
-            senha = []
+            print("Resposta inválida! Digite s ou n.")
 
-            # Garantindo um caractere de cada categoria
-            for categoria in categorias:
-                senha.append(secrets.choice(categoria))
 
-            # Completando o tamanho da senha
-            while len(senha) < tamanho:
-                senha.append(secrets.choice(caracteres))
+# ==========================================
+# FUNÇÃO: Selecionar categorias de caracteres
+# ==========================================
 
-            # Embaralhando os caracteres
-            secrets.SystemRandom().shuffle(senha)
+def selecionar_caracteres():
+    categorias = []
 
-            # Convertendo a lista em uma string
-            senha = "".join(senha)
+    if perguntar_sim_nao("Incluir letras minúsculas? (s/n): "):
+        categorias.append(string.ascii_lowercase)
 
-            # Exibindo a senha
-            print(f"\nSua senha gerada foi: {senha}")
+    if perguntar_sim_nao("Incluir letras maiúsculas? (s/n): "):
+        categorias.append(string.ascii_uppercase)
 
-except ValueError:
-    print("\nErro: você precisa digitar um número inteiro!")
+    if perguntar_sim_nao("Incluir números? (s/n): "):
+        categorias.append(string.digits)
+
+    if perguntar_sim_nao("Incluir símbolos? (s/n): "):
+        categorias.append(string.punctuation)
+
+    return categorias
+
+
+# ==========================================
+# FUNÇÃO: Gerar senha
+# ==========================================
+
+def gerar_senha(tamanho, categorias):
+    caracteres = "".join(categorias)
+
+    senha = []
+
+    # Garantindo pelo menos um caractere
+    # de cada categoria selecionada
+    for categoria in categorias:
+        senha.append(secrets.choice(categoria))
+
+    # Completando o tamanho solicitado
+    while len(senha) < tamanho:
+        senha.append(secrets.choice(caracteres))
+
+    # Embaralhando os caracteres
+    secrets.SystemRandom().shuffle(senha)
+
+    # Transformando a lista em string
+    return "".join(senha)
+
+
+# ==========================================
+# FUNÇÃO PRINCIPAL
+# ==========================================
+
+def main():
+    print("================================")
+    print("       GERADOR DE SENHAS")
+    print("================================")
+
+    # Solicitando o tamanho
+    try:
+        tamanho = int(input("\nQuantos caracteres deseja? "))
+
+    except ValueError:
+        print("Erro: digite um número inteiro!")
+        return
+
+    # Validando tamanho
+    if tamanho < 1 or tamanho > 128:
+        print("Erro: escolha um tamanho entre 1 e 128.")
+        return
+
+    # Selecionando categorias
+    categorias = selecionar_caracteres()
+
+    # Validando categorias
+    if not categorias:
+        print("Erro: selecione pelo menos uma categoria!")
+        return
+
+    # Validando tamanho mínimo
+    if tamanho < len(categorias):
+        print("Erro: tamanho insuficiente para as categorias!")
+        return
+
+    # Gerando senha
+    senha = gerar_senha(tamanho, categorias)
+
+    # Exibindo resultado
+    print("\n================================")
+    print(f"Sua senha gerada foi: {senha}")
+    print("================================")
+
+
+# ==========================================
+# EXECUÇÃO DO PROGRAMA
+# ==========================================
+
+if __name__ == "__main__":
+    main()
