@@ -22,7 +22,45 @@ def perguntar_sim_nao(pergunta):
 
 
 # ==========================================
-# FUNÇÃO: Selecionar categorias de caracteres
+# FUNÇÃO: Solicitar tamanho da senha
+# ==========================================
+
+def solicitar_tamanho():
+    while True:
+        try:
+            tamanho = int(input("Quantos caracteres deseja? "))
+
+            if 1 <= tamanho <= 128:
+                return tamanho
+
+            print("Digite um tamanho entre 1 e 128.")
+
+        except ValueError:
+            print("Erro: digite um número inteiro!")
+
+
+# ==========================================
+# FUNÇÃO: Solicitar quantidade de senhas
+# ==========================================
+
+def solicitar_quantidade():
+    while True:
+        try:
+            quantidade = int(
+                input("Quantas senhas deseja gerar? ")
+            )
+
+            if 1 <= quantidade <= 100:
+                return quantidade
+
+            print("Escolha uma quantidade entre 1 e 100.")
+
+        except ValueError:
+            print("Erro: digite um número inteiro!")
+
+
+# ==========================================
+# FUNÇÃO: Selecionar categorias
 # ==========================================
 
 def selecionar_caracteres():
@@ -44,7 +82,7 @@ def selecionar_caracteres():
 
 
 # ==========================================
-# FUNÇÃO: Gerar senha
+# FUNÇÃO: Gerar uma senha
 # ==========================================
 
 def gerar_senha(tamanho, categorias):
@@ -52,8 +90,7 @@ def gerar_senha(tamanho, categorias):
 
     senha = []
 
-    # Garantindo pelo menos um caractere
-    # de cada categoria selecionada
+    # Garantindo um caractere de cada categoria
     for categoria in categorias:
         senha.append(secrets.choice(categoria))
 
@@ -64,52 +101,96 @@ def gerar_senha(tamanho, categorias):
     # Embaralhando os caracteres
     secrets.SystemRandom().shuffle(senha)
 
-    # Transformando a lista em string
+    # Convertendo a lista em string
     return "".join(senha)
 
 
 # ==========================================
-# FUNÇÃO PRINCIPAL
+# FUNÇÃO: Gerar várias senhas
+# ==========================================
+
+def gerar_varias_senhas(tamanho, categorias, quantidade):
+    senhas = []
+
+    for i in range(quantidade):
+        senha = gerar_senha(tamanho, categorias)
+
+        senhas.append(senha)
+
+    return senhas
+
+
+# ==========================================
+# FUNÇÃO PRINCIPAL: Menu
 # ==========================================
 
 def main():
-    print("================================")
-    print("       GERADOR DE SENHAS")
-    print("================================")
+    while True:
+        print("\n================================")
+        print("       GERADOR DE SENHAS")
+        print("================================")
+        print("1 - Gerar uma senha")
+        print("2 - Gerar várias senhas")
+        print("3 - Sobre o projeto")
+        print("0 - Sair")
+        print("================================")
 
-    # Solicitando o tamanho
-    try:
-        tamanho = int(input("\nQuantos caracteres deseja? "))
+        opcao = input("Escolha uma opção: ").strip()
 
-    except ValueError:
-        print("Erro: digite um número inteiro!")
-        return
+        # Encerrar o programa
+        if opcao == "0":
+            print("\nEncerrando o programa...")
+            break
 
-    # Validando tamanho
-    if tamanho < 1 or tamanho > 128:
-        print("Erro: escolha um tamanho entre 1 e 128.")
-        return
+        # Sobre o projeto
+        elif opcao == "3":
+            print("\nGerador de Senhas")
+            print("Desenvolvido em Python.")
+            print("Projeto de aprendizado de programação.")
+            continue
 
-    # Selecionando categorias
-    categorias = selecionar_caracteres()
+        # Gerar uma ou várias senhas
+        elif opcao == "1" or opcao == "2":
 
-    # Validando categorias
-    if not categorias:
-        print("Erro: selecione pelo menos uma categoria!")
-        return
+            tamanho = solicitar_tamanho()
 
-    # Validando tamanho mínimo
-    if tamanho < len(categorias):
-        print("Erro: tamanho insuficiente para as categorias!")
-        return
+            categorias = selecionar_caracteres()
 
-    # Gerando senha
-    senha = gerar_senha(tamanho, categorias)
+            # Verificando categorias selecionadas
+            if not categorias:
+                print("Erro: selecione pelo menos uma categoria!")
+                continue
 
-    # Exibindo resultado
-    print("\n================================")
-    print(f"Sua senha gerada foi: {senha}")
-    print("================================")
+            # Verificando tamanho mínimo
+            if tamanho < len(categorias):
+                print("Erro: tamanho insuficiente para as categorias!")
+                continue
+
+            # Gerar uma senha
+            if opcao == "1":
+                senha = gerar_senha(tamanho, categorias)
+
+                print("\nSenha gerada:")
+                print(senha)
+
+            # Gerar várias senhas
+            elif opcao == "2":
+                quantidade = solicitar_quantidade()
+
+                senhas = gerar_varias_senhas(
+                    tamanho,
+                    categorias,
+                    quantidade
+                )
+
+                print("\nSenhas geradas:")
+
+                for i, senha in enumerate(senhas, start=1):
+                    print(f"{i}. {senha}")
+
+        # Opção inválida
+        else:
+            print("\nOpção inválida! Escolha novamente.")
 
 
 # ==========================================
